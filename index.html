@@ -1,0 +1,853 @@
+<!DOCTYPE html>
+<html lang="hr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>KAWA 川 — Dubrovnik</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+JP:wght@200;300;400;600;900&family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;1,300;1,400&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{background:#080808;color:#f5f0e8;font-family:'Cormorant Garamond',serif;overflow-x:hidden}
+::selection{background:rgba(201,168,76,.25);color:#f5f0e8}
+::-webkit-scrollbar{width:3px}
+::-webkit-scrollbar-track{background:#080808}
+::-webkit-scrollbar-thumb{background:#c9a84c;border-radius:2px}
+
+@keyframes waterFlow{0%{background-position:0% 50%}50%{background-position:100% 50%}100%{background-position:0% 50%}}
+@keyframes inkFall{from{opacity:0;transform:scaleY(.85) translateY(30px)}to{opacity:1;transform:scaleY(1) translateY(0)}}
+@keyframes fadeUp{from{opacity:0;transform:translateY(36px)}to{opacity:1;transform:translateY(0)}}
+@keyframes drawLine{from{stroke-dashoffset:800}to{stroke-dashoffset:0}}
+@keyframes goldPulse{0%,100%{opacity:.4}50%{opacity:1}}
+@keyframes ripple{0%{transform:scale(.8);opacity:1}100%{transform:scale(2.5);opacity:0}}
+
+/* NAV */
+#nav{position:fixed;top:0;left:0;right:0;z-index:1000;height:68px;display:flex;align-items:center;justify-content:space-between;padding:0 clamp(20px,5vw,60px);transition:background .4s,border-color .4s,backdrop-filter .4s}
+#nav.solid{background:rgba(8,8,8,.94);backdrop-filter:blur(14px);border-bottom:1px solid rgba(201,168,76,.2)}
+.nav-logo{font-family:'Noto Serif JP',serif;font-size:clamp(16px,2vw,20px);font-weight:600;letter-spacing:.08em;cursor:default;user-select:none}
+.nav-logo span{color:#c9a84c}
+#lang-btn{background:none;border:1px solid rgba(201,168,76,.25);color:#c9a84c;font-family:'Cormorant Garamond',serif;font-size:13px;letter-spacing:.18em;padding:5px 14px;cursor:pointer;transition:color .2s,border-color .2s}
+#lang-btn:hover{color:#f5f0e8;border-color:rgba(245,240,232,.4)}
+#cart-btn{background:none;border:none;color:#f5f0e8;cursor:pointer;display:flex;align-items:center;gap:8px;font-family:'Noto Serif JP',serif;font-size:22px;padding:0}
+#cart-count{background:#c9a84c;color:#080808;border-radius:50%;width:19px;height:19px;font-size:10px;font-weight:700;font-family:'Cormorant Garamond',serif;display:none;align-items:center;justify-content:center;line-height:1}
+#cart-count.show{display:flex}
+
+/* HERO */
+#hero{position:relative;height:100vh;min-height:600px;display:flex;align-items:center;justify-content:center;overflow:hidden}
+.hero-bg1{position:absolute;inset:0;background:radial-gradient(ellipse 80% 70% at 35% 55%,rgba(10,18,35,1) 0%,#080808 65%)}
+.hero-bg2{position:absolute;inset:0;background:radial-gradient(ellipse 60% 50% at 75% 35%,rgba(201,168,76,.05) 0%,transparent 55%),radial-gradient(ellipse 45% 60% at 15% 75%,rgba(12,30,60,.4) 0%,transparent 55%);background-size:300% 300%;animation:waterFlow 25s ease infinite}
+.hero-grain{position:absolute;inset:0;opacity:.025;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='300' height='300' filter='url(%23n)'/%3E%3C/svg%3E");background-size:300px 300px;mix-blend-mode:overlay;pointer-events:none}
+#water-lines{position:absolute;inset:0;overflow:hidden;pointer-events:none}
+.hero-mon-tr{position:absolute;top:8%;right:6%}
+.hero-mon-bl{position:absolute;bottom:12%;left:4%}
+.hero-content{position:relative;z-index:10;text-align:center;max-width:900px;padding:0 clamp(24px,5vw,60px)}
+.hero-kanji{font-family:'Noto Serif JP',serif;font-size:clamp(64px,13vw,180px);font-weight:200;color:rgba(201,168,76,.1);line-height:.95;letter-spacing:.1em;margin-bottom:16px;animation:inkFall 1.6s ease both}
+.hero-h1a{font-family:'Noto Serif JP',serif;font-size:clamp(32px,6.5vw,88px);font-weight:300;line-height:1.1;letter-spacing:.04em;margin-bottom:4px;animation:fadeUp 1s .3s ease both}
+.hero-h1b{font-family:'Noto Serif JP',serif;font-size:clamp(32px,6.5vw,88px);font-weight:300;line-height:1.1;letter-spacing:.04em;color:#c9a84c;margin-bottom:44px;animation:fadeUp 1s .5s ease both}
+.hero-sub{font-size:clamp(13px,1.6vw,18px);letter-spacing:.22em;text-transform:uppercase;color:rgba(245,240,232,.5);margin-bottom:52px;animation:fadeUp 1s .7s ease both;font-weight:300}
+.hero-cta{background:none;border:1px solid #c9a84c;color:#c9a84c;font-family:'Cormorant Garamond',serif;font-size:14px;letter-spacing:.28em;text-transform:uppercase;padding:15px 52px;cursor:pointer;animation:fadeUp 1s .9s ease both;transition:background .25s,color .25s}
+.hero-cta:hover{background:#c9a84c;color:#080808}
+.hero-line{position:absolute;bottom:40px;left:50%;transform:translateX(-50%);animation:fadeUp 1s 1.2s ease both}
+.hero-line-inner{width:1px;height:64px;background:linear-gradient(to bottom,transparent,#c9a84c);animation:goldPulse 2.5s ease-in-out infinite}
+
+/* REVEAL */
+.reveal{opacity:0;transform:translateY(44px);transition:opacity .9s cubic-bezier(.16,1,.3,1),transform .9s cubic-bezier(.16,1,.3,1)}
+.reveal.vis{opacity:1;transform:translateY(0)}
+.d1{transition-delay:.1s}.d2{transition-delay:.2s}.d3{transition-delay:.3s}.d4{transition-delay:.4s}.d5{transition-delay:.5s}.d6{transition-delay:.6s}
+
+/* STORY */
+#story{padding:clamp(80px,12vw,140px) clamp(24px,8vw,120px);background:#080808;position:relative;overflow:hidden}
+.story-grid{display:grid;grid-template-columns:1fr 2fr;gap:clamp(40px,6vw,100px);align-items:start;max-width:1100px;margin:0 auto}
+.story-left{display:flex;flex-direction:column;align-items:center;gap:20px}
+.story-vert{font-family:'Noto Serif JP',serif;writing-mode:vertical-rl;text-orientation:mixed;font-size:clamp(48px,8vw,100px);font-weight:200;color:rgba(201,168,76,.18);letter-spacing:.15em;line-height:1;user-select:none}
+.story-vline{width:1px;height:80px;background:linear-gradient(to bottom,#c9a84c,transparent);opacity:.3}
+.story-vlabel{font-family:'Cormorant Garamond',serif;font-size:11px;letter-spacing:.3em;text-transform:uppercase;color:rgba(245,240,232,.45);transform:rotate(90deg);white-space:nowrap;margin-top:30px}
+.story-sup{font-size:12px;letter-spacing:.3em;text-transform:uppercase;color:#c9a84c;margin-bottom:20px}
+.story-h2{font-family:'Noto Serif JP',serif;font-size:clamp(28px,4vw,52px);font-weight:300;letter-spacing:.04em;line-height:1.2;margin-bottom:36px}
+.story-p1{font-size:clamp(17px,1.8vw,22px);line-height:1.8;color:rgba(245,240,232,.75);font-weight:300;margin-bottom:24px}
+.story-p2{font-size:clamp(16px,1.6vw,20px);line-height:1.8;color:rgba(245,240,232,.55);font-style:italic;font-weight:300}
+.brush-wrap{max-width:900px;margin:clamp(60px,8vw,100px) auto 0}
+
+/* MENU */
+#menu-section{padding:clamp(80px,10vw,120px) clamp(24px,6vw,80px);background:#0d0d0d;position:relative;overflow:hidden}
+.menu-inner{max-width:1200px;margin:0 auto}
+.menu-heading{text-align:center;margin-bottom:clamp(48px,7vw,80px)}
+.menu-sup{font-size:11px;letter-spacing:.35em;text-transform:uppercase;color:#c9a84c;margin-bottom:16px}
+.menu-h2{font-family:'Noto Serif JP',serif;font-size:clamp(32px,5vw,64px);font-weight:300;letter-spacing:.06em;margin-bottom:16px}
+.menu-sub{font-size:16px;letter-spacing:.15em;color:rgba(245,240,232,.45);font-style:italic}
+.menu-tabs{display:flex;border-bottom:1px solid rgba(245,240,232,.08);margin-bottom:clamp(40px,5vw,64px);overflow-x:auto;scrollbar-width:none}
+.menu-tabs::-webkit-scrollbar{display:none}
+.tab-btn{background:none;border:none;border-bottom:2px solid transparent;color:rgba(245,240,232,.45);font-family:'Cormorant Garamond',serif;font-size:clamp(13px,1.4vw,16px);letter-spacing:.15em;text-transform:uppercase;padding:14px clamp(14px,2vw,28px) 16px;cursor:pointer;white-space:nowrap;transition:color .2s,border-color .2s}
+.tab-btn.active{color:#c9a84c;border-bottom-color:#c9a84c}
+.menu-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(clamp(260px,30%,340px),1fr));gap:2px}
+.menu-card{background:#111;border:1px solid rgba(245,240,232,.08);padding:clamp(20px,2.5vw,30px);display:flex;flex-direction:column;gap:12px;position:relative;transition:border-color .3s,transform .3s}
+.menu-card:hover{border-color:rgba(201,168,76,.5);transform:translateY(-2px)}
+.menu-card:hover .addbtn{background:#c9a84c;color:#080808}
+.card-badges{display:flex;gap:6px;position:absolute;top:16px;right:16px}
+.badge-v{font-family:'Noto Serif JP',serif;font-size:10px;color:#6dbe8f;border:1px solid rgba(109,190,143,.3);padding:2px 6px;letter-spacing:.05em}
+.badge-s{font-family:'Noto Serif JP',serif;font-size:10px;color:#e07050;border:1px solid rgba(224,112,80,.3);padding:2px 6px;letter-spacing:.05em}
+.card-name{font-family:'Noto Serif JP',serif;font-size:clamp(15px,1.6vw,19px);font-weight:400;letter-spacing:.04em;line-height:1.3}
+.card-name-en{font-size:12px;color:rgba(245,240,232,.45);letter-spacing:.05em;margin-top:3px;font-style:italic}
+.card-desc{font-size:clamp(13px,1.2vw,15px);color:rgba(245,240,232,.5);line-height:1.7;font-style:italic;flex-grow:1}
+.card-bottom{display:flex;align-items:center;justify-content:space-between;margin-top:8px}
+.card-price{font-family:'Cormorant Garamond',serif;font-size:clamp(20px,2vw,26px);font-weight:600;color:#c9a84c;letter-spacing:.03em}
+.card-price span{font-size:.65em;font-weight:300;color:rgba(245,240,232,.45)}
+.addbtn{background:none;border:1px solid #c9a84c;color:#c9a84c;font-family:'Cormorant Garamond',serif;font-size:12px;letter-spacing:.2em;text-transform:uppercase;padding:7px 20px;cursor:pointer;transition:background .25s,color .25s}
+
+/* INTERLUDE */
+#interlude{position:relative;overflow:hidden;padding:clamp(100px,15vw,180px) clamp(24px,8vw,100px);background:#060606;text-align:center}
+.interlude-bg{position:absolute;inset:0;background:radial-gradient(ellipse 70% 60% at 50% 50%,rgba(201,168,76,.03) 0%,transparent 65%)}
+.interlude-mon{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%)}
+.interlude-grain{position:absolute;inset:0;opacity:.02;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='300' height='300' filter='url(%23n)'/%3E%3C/svg%3E");background-size:300px}
+.interlude-inner{position:relative;z-index:2;max-width:800px;margin:0 auto}
+.interlude-kanji{font-family:'Noto Serif JP',serif;font-size:clamp(72px,16vw,200px);font-weight:900;line-height:.95;letter-spacing:-.02em;background:linear-gradient(135deg,rgba(201,168,76,.25),rgba(201,168,76,.08));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;margin-bottom:32px;user-select:none}
+.interlude-rom{font-size:clamp(13px,1.4vw,15px);letter-spacing:.4em;text-transform:uppercase;color:#c9a84c;margin-bottom:12px;font-style:italic}
+.interlude-tr{font-family:'Noto Serif JP',serif;font-size:clamp(22px,3.5vw,40px);font-weight:300;letter-spacing:.06em;margin-bottom:28px}
+.interlude-divider{width:60px;height:1px;background:#c9a84c;margin:0 auto 28px;opacity:.4}
+.interlude-body{font-size:clamp(16px,1.8vw,22px);line-height:1.9;color:rgba(245,240,232,.5);font-style:italic;font-weight:300;max-width:560px;margin:0 auto}
+
+/* LOCATION */
+#location{padding:clamp(80px,10vw,120px) clamp(24px,8vw,100px);background:#080808;position:relative;overflow:hidden}
+.loc-grid{max-width:1100px;margin:0 auto;display:grid;grid-template-columns:1fr 1fr;gap:clamp(48px,8vw,120px);align-items:start}
+.loc-sup{font-size:11px;letter-spacing:.35em;text-transform:uppercase;color:#c9a84c;margin-bottom:16px}
+.loc-h2{font-family:'Noto Serif JP',serif;font-size:clamp(28px,4vw,52px);font-weight:300;letter-spacing:.04em;margin-bottom:44px}
+.loc-field{margin-bottom:32px}
+.loc-field-label{font-size:12px;letter-spacing:.2em;text-transform:uppercase;color:#c9a84c;margin-bottom:10px}
+.loc-field-val{font-size:clamp(16px,1.6vw,20px);line-height:1.7;color:rgba(245,240,232,.75)}
+.hours-row{display:flex;justify-content:space-between;align-items:baseline;padding:16px 0;border-bottom:1px solid rgba(245,240,232,.08)}
+.hours-day{font-size:clamp(15px,1.5vw,18px);color:rgba(245,240,232,.65);letter-spacing:.04em}
+.hours-time{font-size:clamp(15px,1.5vw,18px);color:#f5f0e8;font-weight:400;letter-spacing:.06em}
+.css-map{margin-top:36px;position:relative;height:160px;border:1px solid rgba(245,240,232,.08);background:#111;overflow:hidden}
+.map-grid{position:absolute;inset:0;background:repeating-linear-gradient(0deg,transparent,transparent 39px,rgba(201,168,76,.05) 39px,rgba(201,168,76,.05) 40px),repeating-linear-gradient(90deg,transparent,transparent 39px,rgba(201,168,76,.05) 39px,rgba(201,168,76,.05) 40px)}
+.map-street-h{position:absolute;top:40%;left:0;right:0;height:2px;background:rgba(245,240,232,.06)}
+.map-street-v{position:absolute;top:0;bottom:0;left:35%;width:2px;background:rgba(245,240,232,.06)}
+.map-street-d{position:absolute;top:65%;left:20%;right:15%;height:1px;background:rgba(245,240,232,.04)}
+.map-pin{position:absolute;top:50%;left:55%;transform:translate(-50%,-100%)}
+.map-pin-dot{width:12px;height:12px;border-radius:50% 50% 50% 0;background:#c9a84c;transform:rotate(-45deg);box-shadow:0 0 16px #c9a84c}
+.map-label{position:absolute;bottom:10px;left:0;right:0;text-align:center;font-size:10px;letter-spacing:.2em;text-transform:uppercase;color:rgba(245,240,232,.45)}
+
+/* FOOTER */
+footer{background:#050505;padding:clamp(60px,8vw,100px) clamp(24px,8vw,100px) clamp(32px,4vw,48px);border-top:1px solid rgba(245,240,232,.08)}
+.foot-inner{max-width:1100px;margin:0 auto}
+.foot-top{display:flex;flex-direction:column;align-items:center;gap:24px;margin-bottom:64px;text-align:center}
+.foot-logo{font-family:'Noto Serif JP',serif;font-size:clamp(22px,3vw,32px);font-weight:600;letter-spacing:.1em}
+.foot-logo span{color:#c9a84c}
+.foot-jp{font-family:'Noto Serif JP',serif;font-size:clamp(16px,2vw,24px);font-weight:200;color:rgba(201,168,76,.4);letter-spacing:.12em}
+.foot-sub{font-size:clamp(14px,1.4vw,18px);color:rgba(245,240,232,.45);font-style:italic;letter-spacing:.08em}
+.foot-bottom{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:24px;border-top:1px solid rgba(245,240,232,.08);padding-top:32px}
+.foot-copy{font-size:12px;letter-spacing:.12em;color:rgba(245,240,232,.3)}
+.foot-soc{display:flex;gap:28px}
+.foot-soc a{font-size:13px;letter-spacing:.2em;text-transform:uppercase;color:rgba(245,240,232,.35);cursor:pointer;text-decoration:none;transition:color .2s}
+.foot-soc a:hover{color:#c9a84c}
+
+/* CART OVERLAY */
+#cart-overlay{position:fixed;inset:0;background:rgba(0,0,0,.7);z-index:2000;backdrop-filter:blur(4px);display:none}
+#cart-overlay.show{display:block}
+
+/* CART DRAWER */
+#cart-drawer{position:fixed;top:0;right:0;bottom:0;width:clamp(320px,42vw,520px);background:#0a0a0a;border-left:1px solid rgba(201,168,76,.2);z-index:2100;display:flex;flex-direction:column;overflow:hidden;transform:translateX(100%);transition:transform .45s cubic-bezier(.16,1,.3,1)}
+#cart-drawer.open{transform:translateX(0)}
+.cart-header{padding:24px 28px;border-bottom:1px solid rgba(245,240,232,.08);display:flex;align-items:center;justify-content:space-between;flex-shrink:0}
+.cart-title-wrap{display:flex;align-items:baseline;gap:12px}
+.cart-title{font-family:'Noto Serif JP',serif;font-size:20px;font-weight:400;letter-spacing:.08em}
+.cart-title-count{font-size:13px;color:rgba(245,240,232,.45);letter-spacing:.05em}
+.cart-close{background:none;border:none;color:rgba(245,240,232,.45);cursor:pointer;font-size:22px;line-height:1;font-weight:300;padding:4px}
+.cart-steps{padding:16px 28px;display:flex;border-bottom:1px solid rgba(245,240,232,.08);flex-shrink:0}
+.cart-step{flex:1;display:flex;align-items:center;gap:8px}
+.step-num{width:22px;height:22px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:600;flex-shrink:0}
+.step-num.active{background:#c9a84c;border:1px solid #c9a84c;color:#080808}
+.step-num.inactive{background:transparent;border:1px solid rgba(245,240,232,.08);color:rgba(245,240,232,.45)}
+.step-label{font-size:12px;letter-spacing:.15em;text-transform:uppercase}
+.step-label.active{color:#c9a84c}
+.step-label.inactive{color:rgba(245,240,232,.45)}
+.step-connector{flex:1;height:1px;background:rgba(245,240,232,.08);margin:0 8px}
+.cart-body{flex:1;overflow-y:auto;padding:0 28px;scrollbar-width:thin}
+.cart-empty{display:flex;flex-direction:column;align-items:center;justify-content:center;height:60%;gap:16px;opacity:.5}
+.cart-empty-icon{font-family:'Noto Serif JP',serif;font-size:48px;font-weight:200;color:#c9a84c;opacity:.3}
+.cart-empty-txt{font-size:16px;color:rgba(245,240,232,.45);letter-spacing:.06em;text-align:center}
+.cart-items{padding-top:20px;display:flex;flex-direction:column;gap:1px}
+.cart-item{padding:18px 0;border-bottom:1px solid rgba(245,240,232,.08);display:flex;align-items:center;gap:14px}
+.cart-item-info{flex:1}
+.cart-item-name{font-size:clamp(14px,1.4vw,16px);letter-spacing:.03em;margin-bottom:4px}
+.cart-item-price{font-size:13px;color:#c9a84c;font-weight:500}
+.cart-qty{display:flex;align-items:center;border:1px solid rgba(245,240,232,.08);flex-shrink:0}
+.qty-btn{background:none;border:none;cursor:pointer;width:32px;height:32px;font-size:16px;display:flex;align-items:center;justify-content:center}
+.qty-btn.minus{color:rgba(245,240,232,.45)}
+.qty-btn.plus{color:#c9a84c}
+.qty-num{width:28px;text-align:center;font-size:14px;color:#f5f0e8}
+.cart-remove{background:none;border:none;color:rgba(245,240,232,.2);cursor:pointer;font-size:14px;padding:4px}
+.note-wrap{padding:20px 0}
+.note-label{font-size:11px;letter-spacing:.2em;text-transform:uppercase;color:rgba(245,240,232,.45);display:block;margin-bottom:10px}
+.note-input{background:rgba(245,240,232,.04);border:1px solid rgba(245,240,232,.12);color:#f5f0e8;font-family:'Cormorant Garamond',serif;font-size:16px;padding:12px 16px;width:100%;resize:none;transition:border-color .2s}
+.note-input:focus{outline:none;border-color:#c9a84c}
+.note-input::placeholder{color:rgba(245,240,232,.3)}
+/* Step 2 */
+.pay-label{font-size:11px;letter-spacing:.25em;text-transform:uppercase;color:#c9a84c;margin-bottom:20px}
+.pay-methods{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:28px}
+.pay-card{padding:18px 16px;cursor:pointer;border:1px solid rgba(245,240,232,.08);background:#111;transition:border-color .25s,background .25s}
+.pay-card.selected{border-color:#c9a84c;background:rgba(201,168,76,.06)}
+.pay-card-label{font-size:13px;letter-spacing:.05em;margin-bottom:6px}
+.pay-card.selected .pay-card-label{color:#c9a84c}
+.pay-card-sub{font-size:11px;color:rgba(245,240,232,.45);letter-spacing:.05em}
+.secure-bar{display:flex;align-items:center;gap:8px;margin-bottom:4px;padding:8px 0;border-bottom:1px solid rgba(245,240,232,.08)}
+.secure-txt{font-size:11px;letter-spacing:.15em;color:rgba(109,190,143,.8);text-transform:uppercase}
+.form-field{margin-bottom:12px}
+.form-label{font-size:11px;letter-spacing:.18em;text-transform:uppercase;color:rgba(245,240,232,.45);display:block;margin-bottom:7px}
+.form-input{background:rgba(245,240,232,.04);border:1px solid rgba(245,240,232,.12);color:#f5f0e8;font-family:'Cormorant Garamond',serif;font-size:16px;padding:12px 16px;width:100%;transition:border-color .2s}
+.form-input:focus{outline:none;border-color:#c9a84c}
+.form-input::placeholder{color:rgba(245,240,232,.3)}
+.form-row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.cash-box{padding:24px 20px;border:1px solid rgba(245,240,232,.08);background:#111;text-align:center}
+.cash-kanji{font-family:'Noto Serif JP',serif;font-size:36px;margin-bottom:12px;opacity:.5}
+.cash-txt{font-size:15px;line-height:1.7;color:rgba(245,240,232,.45);font-style:italic}
+/* Step 3 */
+.success-wrap{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:40px 28px;text-align:center;gap:20px}
+.success-ring-wrap{position:relative;width:80px;height:80px;margin-bottom:8px}
+.success-ring{position:absolute;inset:0;border:1px solid #c9a84c;border-radius:50%}
+.success-ring.r1{animation:ripple 1.5s ease-out infinite}
+.success-ring.r2{animation:ripple 1.5s ease-out .5s infinite}
+.success-circle{width:80px;height:80px;border-radius:50%;border:1px solid rgba(201,168,76,.25);display:flex;align-items:center;justify-content:center;background:#111;position:relative}
+.success-check{color:#c9a84c;font-size:28px}
+.success-kanji{font-family:'Noto Serif JP',serif;font-size:clamp(28px,6vw,48px);font-weight:200;color:#c9a84c;letter-spacing:.1em}
+.success-title{font-family:'Noto Serif JP',serif;font-size:clamp(18px,3vw,26px);font-weight:300;letter-spacing:.06em}
+.success-divider{width:40px;height:1px;background:#c9a84c;opacity:.4}
+.success-msg{font-size:clamp(14px,1.5vw,17px);color:rgba(245,240,232,.45);line-height:1.8;max-width:320px}
+.success-note{font-size:clamp(14px,1.5vw,17px);color:rgba(245,240,232,.45);font-style:italic}
+.new-order-btn{margin-top:12px;background:none;border:1px solid rgba(245,240,232,.08);color:rgba(245,240,232,.45);font-family:'Cormorant Garamond',serif;font-size:13px;letter-spacing:.2em;text-transform:uppercase;padding:12px 32px;cursor:pointer;transition:border-color .2s,color .2s}
+.new-order-btn:hover{color:#f5f0e8;border-color:rgba(201,168,76,.2)}
+/* Cart footer */
+.cart-footer{padding:20px 28px;border-top:1px solid rgba(245,240,232,.08);flex-shrink:0;background:#0a0a0a}
+.cart-total-row{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:20px}
+.cart-total-label{font-size:12px;letter-spacing:.2em;text-transform:uppercase;color:rgba(245,240,232,.45)}
+.cart-total-val{font-family:'Cormorant Garamond',serif;font-size:28px;font-weight:600;color:#c9a84c}
+.cart-actions{display:flex;gap:10px}
+.btn-back{flex:1;background:none;border:1px solid rgba(245,240,232,.08);color:rgba(245,240,232,.45);font-family:'Cormorant Garamond',serif;font-size:13px;letter-spacing:.15em;text-transform:uppercase;padding:14px;cursor:pointer}
+.btn-confirm{flex:2;background:#c9a84c;border:1px solid #c9a84c;color:#080808;font-family:'Cormorant Garamond',serif;font-size:13px;letter-spacing:.2em;text-transform:uppercase;padding:14px;cursor:pointer;font-weight:600;transition:opacity .2s}
+.btn-confirm:hover{opacity:.85}
+
+/* RESPONSIVE */
+@media(max-width:768px){
+  .story-grid,.loc-grid{grid-template-columns:1fr}
+  .story-left{flex-direction:row;gap:16px}
+  .story-vert{writing-mode:horizontal-tb;font-size:clamp(36px,10vw,72px)}
+  .story-vlabel{transform:none;margin-top:0}
+}
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav id="nav">
+  <div class="nav-logo">KAWA <span>川</span></div>
+  <button id="lang-btn" onclick="toggleLang()">EN</button>
+  <button id="cart-btn" onclick="openCart()">
+    <span>袋</span>
+    <span id="cart-count">0</span>
+  </button>
+</nav>
+
+<!-- HERO -->
+<section id="hero">
+  <div class="hero-bg1"></div>
+  <div class="hero-bg2"></div>
+  <div class="hero-grain"></div>
+  <div id="water-lines"></div>
+  <div class="hero-mon-tr" id="mon-tr"></div>
+  <div class="hero-mon-bl" id="mon-bl"></div>
+  <div class="hero-content">
+    <div class="hero-kanji" data-t="hero.jp">川の魂</div>
+    <h1 class="hero-h1a" data-t="hero.l1">Gdje rijeka</h1>
+    <h1 class="hero-h1b" data-t="hero.l2">susreće more.</h1>
+    <p class="hero-sub" data-t="hero.sub">Autentična japanska street food kultura u srcu Dubrovnika</p>
+    <button class="hero-cta" onclick="scrollToMenu()" data-t="hero.cta">Istraži meni</button>
+  </div>
+  <div class="hero-line"><div class="hero-line-inner"></div></div>
+</section>
+
+<!-- STORY -->
+<section id="story">
+  <div style="position:absolute;right:-5%;top:10%;opacity:.04;transform:rotate(15deg)" id="story-mon"></div>
+  <div class="story-grid">
+    <div class="story-left reveal">
+      <div class="story-vert">物語</div>
+      <div class="story-vline"></div>
+      <div class="story-vlabel">KAWA 川</div>
+    </div>
+    <div>
+      <p class="story-sup reveal d1"><span data-t="story.label">物語</span> — <span data-t="story.h">Naša priča</span></p>
+      <h2 class="story-h2 reveal d2" data-t="story.h">Naša priča</h2>
+      <p class="story-p1 reveal d3" data-t="story.p1">KAWA 川 — rijeka na japanskom — nastala je iz dugog putovanja između dva mora. Jadranskog i Tihog. Između kamenih dubrovačkih ulica i živih tokijskih tržnica. Svaki zalogaj slavi taj susret: preciznost japanskog kuhara i toplina mediteranske gostoljubivosti.</p>
+      <p class="story-p2 reveal d4" data-t="story.p2">Naši recepti nisu kopije. To su interpretacije — nošene tradicijom, oživljene sezonom, ponuđene s poštovanjem.</p>
+    </div>
+  </div>
+  <div class="brush-wrap" id="brush1"></div>
+</section>
+
+<!-- MENU -->
+<section id="menu-section">
+  <div class="menu-inner">
+    <div class="menu-heading reveal">
+      <p class="menu-sup">品書き</p>
+      <h2 class="menu-h2" data-t="menuH">Jelovnik</h2>
+      <p class="menu-sub" data-t="menuSub">Svako jelo priprema se po narudžbi</p>
+    </div>
+    <div class="menu-tabs reveal d2" id="menu-tabs"></div>
+    <div class="menu-grid" id="menu-grid"></div>
+  </div>
+</section>
+
+<!-- INTERLUDE -->
+<section id="interlude">
+  <div class="interlude-bg"></div>
+  <div class="interlude-mon" id="interlude-mon"></div>
+  <div class="interlude-grain"></div>
+  <div class="interlude-inner">
+    <div class="interlude-kanji reveal" data-t="interlude.k">一期一会</div>
+    <p class="interlude-rom reveal d1" data-t="interlude.r">ichi-go ichi-e</p>
+    <p class="interlude-tr reveal d2" data-t="interlude.tr">Jedan susret, jedna prilika</p>
+    <div class="interlude-divider reveal d3"></div>
+    <p class="interlude-body reveal d4" data-t="interlude.body">Svaki obrok je jedinstven trenutak koji se neće ponoviti. Budite prisutni u njemu.</p>
+  </div>
+</section>
+
+<!-- LOCATION -->
+<section id="location">
+  <div style="position:absolute;left:-5%;bottom:-10%;opacity:.04;transform:rotate(-20deg)" id="loc-mon"></div>
+  <div class="loc-grid">
+    <div>
+      <p class="loc-sup reveal">場所</p>
+      <h2 class="loc-h2 reveal d1" data-t="loc.h">Pronađite nas</h2>
+      <div class="loc-field reveal d2">
+        <p class="loc-field-label">住所</p>
+        <p class="loc-field-val" data-t="loc.addr">Ul. od Puča 14, 20000 Dubrovnik, Hrvatska</p>
+      </div>
+      <div class="loc-field reveal d3">
+        <p class="loc-field-label">電話</p>
+        <p class="loc-field-val" data-t="loc.ph">+385 20 123 456</p>
+      </div>
+      <div class="loc-field reveal d4">
+        <p class="loc-field-label">メール</p>
+        <p class="loc-field-val" data-t="loc.em">kawa@kawa-dubrovnik.hr</p>
+      </div>
+    </div>
+    <div>
+      <p class="loc-sup reveal">時間</p>
+      <h3 style="font-family:'Noto Serif JP',serif;font-size:clamp(20px,2.5vw,32px);font-weight:300;letter-spacing:.04em;margin-bottom:36px" class="reveal d1" data-t="loc.hoursH">Radno vrijeme</h3>
+      <div id="hours-rows"></div>
+      <div class="css-map reveal d5">
+        <div class="map-grid"></div>
+        <div class="map-street-h"></div>
+        <div class="map-street-v"></div>
+        <div class="map-street-d"></div>
+        <div class="map-pin"><div class="map-pin-dot"></div></div>
+        <div class="map-label">Dubrovnik · Stari Grad</div>
+      </div>
+    </div>
+  </div>
+  <div class="brush-wrap" id="brush2"></div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="foot-inner">
+    <div class="foot-top reveal">
+      <div class="foot-logo">KAWA <span>川</span></div>
+      <div class="foot-jp" data-t="foot.jp">川の流れのように</div>
+      <div class="foot-sub" data-t="foot.sub">Kao što rijeka teče — polako, s namjerom.</div>
+    </div>
+    <div class="foot-bottom reveal d2">
+      <p class="foot-copy" data-t="foot.copy">© 2025 KAWA 川. Sva prava pridržana.</p>
+      <div class="foot-soc">
+        <a href="#">Instagram</a>
+        <a href="#">Facebook</a>
+        <a href="#">TripAdvisor</a>
+      </div>
+    </div>
+  </div>
+</footer>
+
+<!-- CART OVERLAY & DRAWER -->
+<div id="cart-overlay" onclick="closeCart()"></div>
+<div id="cart-drawer">
+  <div class="cart-header">
+    <div class="cart-title-wrap">
+      <span class="cart-title" data-t="cart.title">Košarica</span>
+      <span class="cart-title-count" id="cart-header-count"></span>
+    </div>
+    <button class="cart-close" onclick="closeCart()">✕</button>
+  </div>
+  <div class="cart-steps" id="cart-steps-wrap"></div>
+  <div class="cart-body" id="cart-body"></div>
+  <div id="cart-footer-wrap"></div>
+</div>
+
+<script>
+/* ─── STATE ──────────────────────────────────────────────────────────────── */
+const S = {
+  lang: 'hr',
+  cartOpen: false,
+  cart: [],
+  catIdx: 0,
+  step: 1,
+  payMethod: 'online',
+  note: '',
+  orderNo: '',
+  card: { num:'', exp:'', cvv:'', name:'' }
+};
+
+/* ─── TRANSLATIONS ───────────────────────────────────────────────────────── */
+const TR = {
+  hr:{
+    nav:{toggle:'EN'},
+    hero:{jp:'川の魂',l1:'Gdje rijeka',l2:'susreće more.',sub:'Autentična japanska street food kultura u srcu Dubrovnika',cta:'Istraži meni'},
+    story:{label:'物語',h:'Naša priča',
+      p1:'KAWA 川 — rijeka na japanskom — nastala je iz dugog putovanja između dva mora. Jadranskog i Tihog. Između kamenih dubrovačkih ulica i živih tokijskih tržnica. Svaki zalogaj slavi taj susret: preciznost japanskog kuhara i toplina mediteranske gostoljubivosti.',
+      p2:'Naši recepti nisu kopije. To su interpretacije — nošene tradicijom, oživljene sezonom, ponuđene s poštovanjem.'},
+    catLabels:['Starteri','Rolls','Nigiri & Sashimi','Street Food','Deserti','Pića'],
+    menuH:'Jelovnik', menuSub:'Svako jelo priprema se po narudžbi',
+    veg:'野菜', spicy:'辛', addCart:'Dodaj',
+    interlude:{k:'一期一会',r:'ichi-go ichi-e',tr:'Jedan susret, jedna prilika',body:'Svaki obrok je jedinstven trenutak koji se neće ponoviti. Budite prisutni u njemu.'},
+    loc:{h:'Pronađite nas',addr:'Ul. od Puča 14, 20000 Dubrovnik, Hrvatska',hoursH:'Radno vrijeme',
+      days:[{d:'Pon — Pet',t:'12:00 – 22:30'},{d:'Subota',t:'11:00 – 23:00'},{d:'Nedjelja',t:'11:00 – 22:00'}],
+      ph:'+385 20 123 456',em:'kawa@kawa-dubrovnik.hr'},
+    cart:{title:'Košarica',empty:'Vaša košarica je prazna.',note:'Napomena za kuhara',notePH:'Alergije, posebni zahtjevi...',total:'Ukupno',cont:'Nastavi',back:'Natrag',
+      payH:'Način plaćanja',online:'Online karticom',cash:'Gotovina na blagajni',
+      cnum:'Broj kartice',cexp:'MM/GG',ccvv:'CVV',cname:'Ime na kartici',
+      confirm:'Potvrdi narudžbu',okT:'注文完了',okS:'Narudžba primljena',okM:'Zaprimili smo vašu narudžbu. Broj: ',okN:'Vidimo se za stolom.',newO:'Nova narudžba',
+      step1:'Pregled',step2:'Plaćanje'},
+    foot:{jp:'川の流れのように',sub:'Kao što rijeka teče — polako, s namjerom.',copy:'© 2025 KAWA 川. Sva prava pridržana.'},
+  },
+  en:{
+    nav:{toggle:'HR'},
+    hero:{jp:'川の魂',l1:'Where river',l2:'meets sea.',sub:'Authentic Japanese street food culture in the heart of Dubrovnik',cta:'Explore Menu'},
+    story:{label:'物語',h:'Our Story',
+      p1:"KAWA 川 — river in Japanese — was born from a long journey between two seas. The Adriatic and the Pacific. Between Dubrovnik's stone alleys and Tokyo's vibrant market stalls. Every bite celebrates that meeting: the precision of a Japanese kitchen and the warmth of Mediterranean hospitality.",
+      p2:'Our recipes are not copies. They are interpretations — carried by tradition, alive with the season, offered with respect.'},
+    catLabels:['Starters','Rolls','Nigiri & Sashimi','Street Food','Desserts','Drinks'],
+    menuH:'Menu', menuSub:'Each dish prepared to order',
+    veg:'野菜', spicy:'辛', addCart:'Add',
+    interlude:{k:'一期一会',r:'ichi-go ichi-e',tr:'One encounter, one chance',body:'Each meal is a singular moment that will not come again. Be present within it.'},
+    loc:{h:'Find Us',addr:'Ul. od Puča 14, 20000 Dubrovnik, Croatia',hoursH:'Opening Hours',
+      days:[{d:'Mon — Fri',t:'12:00 – 22:30'},{d:'Saturday',t:'11:00 – 23:00'},{d:'Sunday',t:'11:00 – 22:00'}],
+      ph:'+385 20 123 456',em:'kawa@kawa-dubrovnik.hr'},
+    cart:{title:'Cart',empty:'Your cart is empty.',note:'Note for the chef',notePH:'Allergies, special requests...',total:'Total',cont:'Continue',back:'Back',
+      payH:'Payment Method',online:'Pay by Card',cash:'Cash at Counter',
+      cnum:'Card Number',cexp:'MM/YY',ccvv:'CVV',cname:'Name on Card',
+      confirm:'Confirm Order',okT:'注文完了',okS:'Order Received',okM:'Your order has been placed. Number: ',okN:"We'll see you at the table.",newO:'New Order',
+      step1:'Review',step2:'Payment'},
+    foot:{jp:'川の流れのように',sub:'Like a river flows — slowly, with intention.',copy:'© 2025 KAWA 川. All rights reserved.'},
+  }
+};
+
+/* ─── MENU DATA ──────────────────────────────────────────────────────────── */
+const MENU = [
+  [
+    {id:1,nHr:'Edamame s morskom soli',nEn:'Edamame with Sea Salt',dHr:'Mladi sojin grah, kristali morske soli, yuzu zest',dEn:'Young soybeans, sea salt crystals, yuzu zest',p:4.5,v:true,s:false},
+    {id:2,nHr:'Miso juha',nEn:'Miso Soup',dHr:'Bijela miso pasta, svileni tofu, wakame, mladi luk',dEn:'White miso paste, silken tofu, wakame, spring onion',p:5.5,v:true,s:false},
+    {id:3,nHr:'Gyoza na žaru',nEn:'Pan-fried Gyoza',dHr:'Svinjetina i kupus, yuzu ponzu umak za umakanje',dEn:'Pork and cabbage, yuzu ponzu dipping sauce',p:9.5,v:false,s:false},
+    {id:4,nHr:'Agedashi tofu',nEn:'Agedashi Tofu',dHr:'Hrskavi svileni tofu, dashi juha, daikon, mladi luk',dEn:'Crispy silken tofu, dashi broth, daikon, spring onion',p:8.0,v:true,s:false},
+    {id:5,nHr:'Takoyaki',nEn:'Takoyaki',dHr:'Kuglice od hobotnice, bonito pahulje, kewpie mayo',dEn:'Octopus dough balls, bonito flakes, kewpie mayo',p:10.0,v:false,s:false},
+  ],[
+    {id:6,nHr:'Dragon Roll',nEn:'Dragon Roll',dHr:'Škampi tempura, avokado, nori, unagi glazura',dEn:'Shrimp tempura, avocado, nori, unagi glaze',p:16.0,v:false,s:false},
+    {id:7,nHr:'Volcano Roll',nEn:'Volcano Roll',dHr:'Tuna, jalapeño, spicy mayo, hrskavi ljuteni luk',dEn:'Tuna, jalapeño, spicy mayo, crispy shallot',p:17.0,v:false,s:true},
+    {id:8,nHr:'Garden Roll',nEn:'Garden Roll',dHr:'Krastavac, avokado, mango, crni sezam, tosazu',dEn:'Cucumber, avocado, mango, black sesame, tosazu',p:13.0,v:true,s:false},
+    {id:9,nHr:'Crni Roll',nEn:'Black Roll',dHr:'Crna riža, tuna, tartufirani mayo, microgreens',dEn:'Black sesame paper, tuna, truffle mayo, microgreens',p:19.0,v:false,s:false},
+    {id:10,nHr:'Spicy Salmon Roll',nEn:'Spicy Salmon Roll',dHr:'Losos, sriracha, krastavac, crni sezam, tobiko',dEn:'Salmon, sriracha, cucumber, black sesame, tobiko',p:15.0,v:false,s:true},
+  ],[
+    {id:11,nHr:'Nigiri losos',nEn:'Salmon Nigiri',dHr:'2 kom · svježi atlantski losos, shari riža',dEn:'2 pcs · fresh Atlantic salmon, shari rice',p:9.0,v:false,s:false},
+    {id:12,nHr:'Nigiri tuna',nEn:'Tuna Nigiri',dHr:'2 kom · plava tuna, wasabi, nori pojas',dEn:'2 pcs · bluefin tuna, wasabi, nori band',p:11.0,v:false,s:false},
+    {id:13,nHr:'Sashimi selekcija',nEn:'Sashimi Selection',dHr:'9 kom · losos / tuna / brancin, daikon, shiso',dEn:'9 pcs · salmon / tuna / seabass, daikon, shiso',p:24.0,v:false,s:false},
+    {id:14,nHr:'Nigiri jegulja',nEn:'Eel Nigiri',dHr:'2 kom · unagi, slatki tare umak, sansho papar',dEn:'2 pcs · freshwater eel, sweet tare glaze, sansho pepper',p:13.0,v:false,s:false},
+    {id:15,nHr:'Nigiri kapica',nEn:'Scallop Nigiri',dHr:'2 kom · jakobova kapica, ponzu, yuzu kosho',dEn:'2 pcs · scallop, ponzu, yuzu kosho',p:14.0,v:false,s:false},
+  ],[
+    {id:16,nHr:'Tonkotsu Ramen',nEn:'Tonkotsu Ramen',dHr:'Svinjska kost 16h, chashu, nitamago, nori, menma',dEn:'16h pork bone broth, chashu, nitamago, nori, menma',p:18.0,v:false,s:false},
+    {id:17,nHr:'Veganski Ramen',nEn:'Vegan Ramen',dHr:'Kombu dashi, shiitake, tofu, pak choi, sezamovo ulje',dEn:'Kombu dashi, shiitake, tofu, pak choi, sesame oil',p:16.0,v:true,s:false},
+    {id:18,nHr:'Karaage',nEn:'Chicken Karaage',dHr:'Hrskava piletina, citrus kewpie, yuzu krema, shiso',dEn:'Crispy fried chicken, citrus kewpie, yuzu cream, shiso',p:14.0,v:false,s:false},
+    {id:19,nHr:'Yakitori',nEn:'Yakitori Skewers',dHr:'3 ražnjića, piletina tare glazura, negi, sansho',dEn:'3 skewers, chicken tare glaze, spring onion, sansho',p:12.0,v:false,s:false},
+    {id:20,nHr:'Onigiri',nEn:'Onigiri',dHr:'2 kom · losos umeboshi / tunjevina mayo',dEn:'2 pcs · salmon ume / tuna mayo filling',p:7.0,v:false,s:false},
+    {id:21,nHr:'Tantanmen',nEn:'Spicy Tantanmen',dHr:'Sezamova juha, meso na žlicu, la-yu ulje, kikurage',dEn:'Sesame broth, spiced ground pork, la-yu oil, kikurage',p:17.0,v:false,s:true},
+  ],[
+    {id:22,nHr:'Mochi sladoled',nEn:'Mochi Ice Cream',dHr:'Matcha / Yuzu / Crna sezama · 2 kom',dEn:'Matcha / Yuzu / Black Sesame · 2 pcs',p:7.0,v:true,s:false},
+    {id:23,nHr:'Matcha lava kolač',nEn:'Matcha Lava Cake',dHr:'Topli matcha centar, bijela čokolada ganache',dEn:'Warm matcha centre, white chocolate ganache',p:9.0,v:true,s:false},
+    {id:24,nHr:'Kakigori',nEn:'Kakigori',dHr:'Brušeni led, sirup od yuzu ili jagode, azuki',dEn:'Shaved ice, yuzu or strawberry syrup, azuki bean',p:8.0,v:true,s:false},
+  ],[
+    {id:25,nHr:'Sake — Junmai',nEn:'Sake — Junmai',dHr:'Puno tijelo, suho, 300 ml, poslužen topao ili hladan',dEn:'Full body, dry finish, 300 ml, warm or cold',p:12.0,v:true,s:false},
+    {id:26,nHr:'Whisky Highball',nEn:'Whisky Highball',dHr:'Suntory Toki, soda, svježi led, yuzu twist',dEn:'Suntory Toki, soda, fresh ice, yuzu twist',p:11.0,v:true,s:false},
+    {id:27,nHr:'Matcha Latte',nEn:'Matcha Latte',dHr:'Ceremonijalni matcha, oat mlijeko, med',dEn:'Ceremonial grade matcha, oat milk, honey',p:6.0,v:true,s:false},
+    {id:28,nHr:'Yuzu limonada',nEn:'Yuzu Lemonade',dHr:'Svježi yuzu sok, med, sparkling voda',dEn:'Fresh yuzu juice, honey, sparkling water',p:5.0,v:true,s:false},
+    {id:29,nHr:'Japansko pivo',nEn:'Japanese Beer',dHr:'Sapporo / Asahi · 330 ml, posluženo ledeno hladno',dEn:'Sapporo / Asahi · 330 ml, served ice-cold',p:5.5,v:true,s:false},
+  ]
+];
+
+/* ─── HELPERS ────────────────────────────────────────────────────────────── */
+function t(key) {
+  return key.split('.').reduce((o,k) => o && o[k], TR[S.lang]) || '';
+}
+
+function monSVG(sz, op) {
+  const spokes = [0,45,90,135,180,225,270,315].map(a =>
+    `<g transform="rotate(${a} 50 50)"><line x1="50" y1="15" x2="50" y2="44" stroke="#c9a84c" stroke-width=".7"/><polygon points="50,7 47,15 53,15" fill="#c9a84c" fill-opacity=".6"/></g>`
+  ).join('');
+  return `<svg viewBox="0 0 100 100" style="width:${sz}px;height:${sz}px;opacity:${op};flex-shrink:0">
+    <circle cx="50" cy="50" r="47" stroke="#c9a84c" stroke-width=".8" fill="none"/>
+    <circle cx="50" cy="50" r="36" stroke="#c9a84c" stroke-width=".5" fill="none"/>
+    <circle cx="50" cy="50" r="5" fill="#c9a84c" fill-opacity=".4"/>
+    ${spokes}
+    <polygon points="50,22 74,64 26,64" stroke="#c9a84c" stroke-width=".7" fill="none"/>
+    <polygon points="50,78 74,36 26,36" stroke="#c9a84c" stroke-width=".7" fill="none"/>
+  </svg>`;
+}
+
+function brushSVG() {
+  return `<svg viewBox="0 0 900 50" preserveAspectRatio="none" style="width:100%;height:50px;display:block">
+    <path d="M10 30 Q150 12 320 24 Q480 36 650 18 Q780 8 890 26" stroke="#c9a84c" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-dasharray="800" stroke-dashoffset="0" style="animation:drawLine 2s ease forwards" opacity=".55"/>
+    <path d="M10 36 Q200 44 400 30 Q580 18 760 34 Q830 38 890 32" stroke="#c9a84c" stroke-width=".6" fill="none" stroke-linecap="round" opacity=".2"/>
+  </svg>`;
+}
+
+function cartCount() { return S.cart.reduce((s,i) => s+i.qty, 0); }
+function cartTotal() { return S.cart.reduce((s,i) => s+i.p*i.qty, 0); }
+
+/* ─── INIT ───────────────────────────────────────────────────────────────── */
+function init() {
+  // Water lines
+  const wl = document.getElementById('water-lines');
+  for (let i=0; i<16; i++) {
+    const d = document.createElement('div');
+    d.style.cssText = `position:absolute;left:${4+i*6}%;top:0;bottom:0;width:1px;background:linear-gradient(to bottom,transparent 0%,rgba(201,168,76,${(.03+i*.002).toFixed(3)}) ${20+i*3}%,transparent 100%);opacity:.6`;
+    wl.appendChild(d);
+  }
+
+  // Mon decorations
+  document.getElementById('mon-tr').innerHTML = monSVG(200, .09);
+  document.getElementById('mon-bl').innerHTML = monSVG(100, .05);
+  document.getElementById('story-mon').innerHTML = monSVG(340, 1);
+  document.getElementById('interlude-mon').innerHTML = monSVG(600, .025);
+  document.getElementById('loc-mon').innerHTML = monSVG(400, 1);
+
+  // Brush dividers
+  document.getElementById('brush1').innerHTML = brushSVG();
+  document.getElementById('brush2').innerHTML = brushSVG();
+
+  // Render dynamic sections
+  renderTabs();
+  renderMenu();
+  renderHours();
+
+  // Nav scroll
+  window.addEventListener('scroll', () => {
+    document.getElementById('nav').classList.toggle('solid', window.scrollY > 60);
+  }, {passive:true});
+
+  // Intersection Observer
+  setupReveal();
+}
+
+/* ─── TRANSLATIONS ───────────────────────────────────────────────────────── */
+function updateTranslations() {
+  document.querySelectorAll('[data-t]').forEach(el => {
+    const val = t(el.dataset.t);
+    if (val) el.textContent = val;
+  });
+  document.getElementById('lang-btn').textContent = t('nav.toggle');
+  document.documentElement.lang = S.lang;
+  renderTabs();
+  renderMenu();
+  renderHours();
+  if (S.cartOpen) renderCartFull();
+}
+
+/* ─── LANGUAGE ───────────────────────────────────────────────────────────── */
+function toggleLang() {
+  S.lang = S.lang === 'hr' ? 'en' : 'hr';
+  updateTranslations();
+}
+
+/* ─── MENU RENDER ────────────────────────────────────────────────────────── */
+function renderTabs() {
+  const labels = TR[S.lang].catLabels;
+  document.getElementById('menu-tabs').innerHTML = labels.map((lb,i) =>
+    `<button class="tab-btn${S.catIdx===i?' active':''}" onclick="setTab(${i})">${lb}</button>`
+  ).join('');
+}
+
+function setTab(i) {
+  S.catIdx = i;
+  renderTabs();
+  renderMenu();
+}
+
+function renderMenu() {
+  const items = MENU[S.catIdx];
+  const grid = document.getElementById('menu-grid');
+  grid.innerHTML = items.map((item, i) => {
+    const name = S.lang==='hr' ? item.nHr : item.nEn;
+    const desc = S.lang==='hr' ? item.dHr : item.dEn;
+    const badges = `
+      ${item.v ? `<span class="badge-v">${t('veg')}</span>` : ''}
+      ${item.s ? `<span class="badge-s">${t('spicy')}</span>` : ''}
+    `;
+    const enSub = S.lang==='hr' ? `<p class="card-name-en">${item.nEn}</p>` : '';
+    const delay = Math.min(i+1,6);
+    return `<div class="menu-card reveal d${delay}">
+      <div class="card-badges">${badges}</div>
+      <div>
+        <p class="card-name" style="padding-right:${item.v||item.s?60:0}px">${name}</p>
+        ${enSub}
+      </div>
+      <p class="card-desc">${desc}</p>
+      <div class="card-bottom">
+        <span class="card-price">${item.p.toFixed(2)} <span>EUR</span></span>
+        <button class="addbtn" onclick="addToCart(${item.id})">${t('addCart')}</button>
+      </div>
+    </div>`;
+  }).join('');
+  setupReveal();
+}
+
+/* ─── HOURS RENDER ───────────────────────────────────────────────────────── */
+function renderHours() {
+  const days = TR[S.lang].loc.days;
+  document.getElementById('hours-rows').innerHTML = days.map((row, i) =>
+    `<div class="hours-row reveal d${i+2}">
+      <span class="hours-day">${row.d}</span>
+      <span class="hours-time">${row.t}</span>
+    </div>`
+  ).join('');
+  setupReveal();
+}
+
+/* ─── CART ───────────────────────────────────────────────────────────────── */
+function addToCart(id) {
+  const item = MENU.flat().find(i => i.id === id);
+  if (!item) return;
+  const ex = S.cart.find(i => i.id === id);
+  if (ex) { ex.qty++; } else { S.cart.push({...item, qty:1}); }
+  updateCartCount();
+  if (S.cartOpen) renderCartFull();
+}
+
+function updateQty(id, delta) {
+  const item = S.cart.find(i => i.id === id);
+  if (!item) return;
+  item.qty += delta;
+  if (item.qty <= 0) S.cart = S.cart.filter(i => i.id !== id);
+  updateCartCount();
+  renderCartFull();
+}
+
+function updateCartCount() {
+  const cnt = cartCount();
+  const el = document.getElementById('cart-count');
+  el.textContent = cnt;
+  el.classList.toggle('show', cnt > 0);
+}
+
+function openCart() {
+  S.step = 1;
+  S.cartOpen = true;
+  document.getElementById('cart-overlay').classList.add('show');
+  document.getElementById('cart-drawer').classList.add('open');
+  renderCartFull();
+}
+
+function closeCart() {
+  S.cartOpen = false;
+  document.getElementById('cart-overlay').classList.remove('show');
+  document.getElementById('cart-drawer').classList.remove('open');
+}
+
+function scrollToMenu() {
+  document.getElementById('menu-section').scrollIntoView({behavior:'smooth'});
+}
+
+/* ─── CART RENDER ────────────────────────────────────────────────────────── */
+function renderCartFull() {
+  renderCartSteps();
+  renderCartBody();
+  renderCartFooter();
+  // Update header count
+  const cnt = cartCount();
+  document.getElementById('cart-header-count').textContent = cnt > 0 ? `(${cnt})` : '';
+  // Re-attach input listeners for step 2
+  if (S.step === 2) attachCardListeners();
+}
+
+function renderCartSteps() {
+  const wrap = document.getElementById('cart-steps-wrap');
+  if (S.step === 3) { wrap.innerHTML = ''; return; }
+  const l1 = t('cart.step1'), l2 = t('cart.step2');
+  wrap.innerHTML = `
+    <div class="cart-step" style="opacity:${S.step===1?1:.4}">
+      <div class="step-num ${S.step===1?'active':'inactive'}">1</div>
+      <span class="step-label ${S.step===1?'active':'inactive'}">${l1}</span>
+      <div class="step-connector"></div>
+    </div>
+    <div class="cart-step" style="opacity:${S.step===2?1:.4}">
+      <div class="step-num ${S.step===2?'active':'inactive'}">2</div>
+      <span class="step-label ${S.step===2?'active':'inactive'}">${l2}</span>
+    </div>`;
+}
+
+function renderCartBody() {
+  const body = document.getElementById('cart-body');
+  if (S.step === 1) {
+    if (S.cart.length === 0) {
+      body.innerHTML = `<div class="cart-empty">
+        <div class="cart-empty-icon">袋</div>
+        <p class="cart-empty-txt">${t('cart.empty')}</p>
+      </div>`;
+    } else {
+      const items = S.cart.map(item => {
+        const name = S.lang==='hr' ? item.nHr : item.nEn;
+        return `<div class="cart-item">
+          <div class="cart-item-info">
+            <p class="cart-item-name">${name}</p>
+            <p class="cart-item-price">${(item.p*item.qty).toFixed(2)} EUR</p>
+          </div>
+          <div class="cart-qty">
+            <button class="qty-btn minus" onclick="updateQty(${item.id},-1)">−</button>
+            <span class="qty-num">${item.qty}</span>
+            <button class="qty-btn plus" onclick="updateQty(${item.id},1)">+</button>
+          </div>
+          <button class="cart-remove" onclick="updateQty(${item.id},${-item.qty})">✕</button>
+        </div>`;
+      }).join('');
+      body.innerHTML = `
+        <div class="cart-items">${items}</div>
+        <div class="note-wrap">
+          <label class="note-label">${t('cart.note')}</label>
+          <textarea class="note-input" id="note-field" placeholder="${t('cart.notePH')}" rows="3" oninput="S.note=this.value">${S.note}</textarea>
+        </div>`;
+    }
+  } else if (S.step === 2) {
+    const onlineSel = S.payMethod==='online';
+    const cashSel   = S.payMethod==='cash';
+    body.innerHTML = `
+      <div style="padding:20px 0">
+        <p class="pay-label">${t('cart.payH')}</p>
+        <div class="pay-methods">
+          <div class="pay-card${onlineSel?' selected':''}" onclick="setPayMethod('online')">
+            <div class="pay-card-label">${t('cart.online')}</div>
+            <div class="pay-card-sub">Stripe · PCI DSS</div>
+          </div>
+          <div class="pay-card${cashSel?' selected':''}" onclick="setPayMethod('cash')">
+            <div class="pay-card-label">${t('cart.cash')}</div>
+            <div class="pay-card-sub">Gotovina / Cash</div>
+          </div>
+        </div>
+        ${onlineSel ? `
+          <div class="secure-bar">
+            <span style="color:#6dbe8f">🔒</span>
+            <span class="secure-txt">Secure · PCI DSS Compliant</span>
+          </div>
+          <div class="form-field">
+            <label class="form-label">${t('cart.cnum')}</label>
+            <input class="form-input" id="f-num" placeholder="•••• •••• •••• ••••" maxlength="19" value="${S.card.num}" style="letter-spacing:.12em">
+          </div>
+          <div class="form-row">
+            <div class="form-field">
+              <label class="form-label">${t('cart.cexp')}</label>
+              <input class="form-input" id="f-exp" placeholder="${t('cart.cexp')}" maxlength="5" value="${S.card.exp}">
+            </div>
+            <div class="form-field">
+              <label class="form-label">${t('cart.ccvv')}</label>
+              <input class="form-input" id="f-cvv" placeholder="•••" maxlength="4" type="password" value="${S.card.cvv}">
+            </div>
+          </div>
+          <div class="form-field">
+            <label class="form-label">${t('cart.cname')}</label>
+            <input class="form-input" id="f-name" placeholder="Marko Marković" value="${S.card.name}">
+          </div>
+        ` : `
+          <div class="cash-box">
+            <div class="cash-kanji">現金</div>
+            <p class="cash-txt">${S.lang==='hr'?'Platite gotovinom na blagajni pri preuzimanju.':'Pay with cash at the counter upon collection.'}</p>
+          </div>
+        `}
+      </div>`;
+    attachCardListeners();
+  } else if (S.step === 3) {
+    body.innerHTML = `
+      <div class="success-wrap">
+        <div class="success-ring-wrap">
+          <div class="success-ring r1"></div>
+          <div class="success-ring r2"></div>
+          <div class="success-circle"><span class="success-check">✓</span></div>
+        </div>
+        <div class="success-kanji">${t('cart.okT')}</div>
+        <div class="success-title">${t('cart.okS')}</div>
+        <div class="success-divider"></div>
+        <p class="success-msg">${t('cart.okM')}<strong style="color:#c9a84c">#${S.orderNo}</strong></p>
+        <p class="success-note">${t('cart.okN')}</p>
+        <button class="new-order-btn" onclick="newOrder()">${t('cart.newO')}</button>
+      </div>`;
+  }
+}
+
+function renderCartFooter() {
+  const wrap = document.getElementById('cart-footer-wrap');
+  if (S.step === 3 || S.cart.length === 0) { wrap.innerHTML = ''; return; }
+  wrap.innerHTML = `
+    <div class="cart-footer">
+      <div class="cart-total-row">
+        <span class="cart-total-label">${t('cart.total')}</span>
+        <span class="cart-total-val">${cartTotal().toFixed(2)} EUR</span>
+      </div>
+      <div class="cart-actions">
+        ${S.step===2 ? `<button class="btn-back" onclick="setStep(1)">${t('cart.back')}</button>` : ''}
+        <button class="btn-confirm" onclick="${S.step===1?'setStep(2)':'confirmOrder()'}">${S.step===1?t('cart.cont'):t('cart.confirm')}</button>
+      </div>
+    </div>`;
+}
+
+function attachCardListeners() {
+  const fields = {num:'f-num',exp:'f-exp',cvv:'f-cvv',name:'f-name'};
+  for (const [key, id] of Object.entries(fields)) {
+    const el = document.getElementById(id);
+    if (el) el.addEventListener('input', e => { S.card[key] = e.target.value; });
+  }
+}
+
+function setPayMethod(m) {
+  S.payMethod = m;
+  renderCartBody();
+}
+
+function setStep(n) {
+  S.step = n;
+  renderCartFull();
+}
+
+function confirmOrder() {
+  S.orderNo = String(1000 + Math.floor(Math.random() * 9000));
+  S.step = 3;
+  renderCartFull();
+}
+
+function newOrder() {
+  S.cart = [];
+  S.step = 1;
+  S.note = '';
+  S.card = {num:'',exp:'',cvv:'',name:''};
+  updateCartCount();
+  closeCart();
+}
+
+/* ─── INTERSECTION OBSERVER ──────────────────────────────────────────────── */
+let revealObserver;
+function setupReveal() {
+  if (revealObserver) revealObserver.disconnect();
+  revealObserver = new IntersectionObserver(entries => {
+    entries.forEach(e => { if (e.isIntersecting) e.target.classList.add('vis'); });
+  }, {threshold:.08, rootMargin:'0px 0px -40px 0px'});
+  document.querySelectorAll('.reveal:not(.vis)').forEach(el => revealObserver.observe(el));
+}
+
+/* ─── START ──────────────────────────────────────────────────────────────── */
+document.addEventListener('DOMContentLoaded', init);
+</script>
+</body>
+</html>
